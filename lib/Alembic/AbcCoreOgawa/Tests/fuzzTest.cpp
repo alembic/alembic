@@ -989,6 +989,124 @@ void test_walkAllNoThrow(bool iUseMMap)
     walkArchiveNoThrow("zdi-23700-poc1.abc", iUseMMap);
 }
 
+void testPR511ReadDimsNullData(bool iUseMMap)
+{
+    Alembic::AbcCoreOgawa::ReadArchive r(1, iUseMMap);
+    ABCA::ArchiveReaderPtr ar = r("pr511_readDimensionsNullData.abc");
+
+    ABCA::CompoundPropertyReaderPtr props = ar->getTop()->getProperties();
+
+    // read the good one first
+    ABCA::ArrayPropertyReaderPtr arr2d = props->getArrayProperty("arr2d");
+    TESTING_ASSERT(arr2d && arr2d->getNumSamples() != 0);
+    Alembic::Util::Dimensions d2;
+    arr2d->getDimensions(0, d2);
+    TESTING_ASSERT(d2.rank() == 2 && d2[0] == 2 && d2[1] == 3);
+
+    // the bad one
+    ABCA::ArrayPropertyReaderPtr arr1d = props->getArrayProperty("arr1d");
+    Alembic::Util::Dimensions d1;
+
+    try
+    {
+        arr1d->getDimensions(0, d1);
+    }
+    catch(const std::exception& e)
+    {
+        std::string msg = "ReadDimensions invalid: Null IDataPtr iData.";
+        TESTING_ASSERT(msg == e.what());
+        return;
+    }
+
+    TESTING_ASSERT(0);
+}
+
+void testPR511ReadDimsNullDims(bool iUseMMap)
+{
+    Alembic::AbcCoreOgawa::ReadArchive r(1, iUseMMap);
+    ABCA::ArchiveReaderPtr ar = r("pr511_readDimensionsNullDims.abc");
+    ABCA::CompoundPropertyReaderPtr props = ar->getTop()->getProperties();
+
+    // first 2 fail, last one is okay
+    Alembic::Util::Dimensions d;
+    ABCA::ArrayPropertyReaderPtr prop = props->getArrayProperty("arr1d");
+    bool throwCheck = false;
+    try
+    {
+        prop->getDimensions(0, d);
+    }
+    catch(const std::exception& e)
+    {
+        std::string msg = "ReadDimensions invalid: Null IDataPtr iDims.";
+        TESTING_ASSERT(msg == e.what());
+        throwCheck = true;
+    }
+
+    TESTING_ASSERT(throwCheck);
+    throwCheck = false;
+    prop = props->getArrayProperty("arr2d");
+
+    try
+    {
+        prop->getDimensions(0, d);
+    }
+    catch(const std::exception& e)
+    {
+        std::string msg = "ReadDimensions invalid: Null IDataPtr iDims.";
+        TESTING_ASSERT(msg == e.what());
+        throwCheck = true;
+    }
+
+    TESTING_ASSERT(throwCheck);
+    throwCheck = false;
+    prop = props->getArrayProperty("arrEmpty");
+    prop->getDimensions(0, d);
+    TESTING_ASSERT(d.numPoints() == 0);
+}
+
+void testPR511ReadDimsTruncGroup(bool iUseMMap)
+{
+    Alembic::AbcCoreOgawa::ReadArchive r(1, iUseMMap);
+    ABCA::ArchiveReaderPtr ar = r("pr511_readDimensionsTruncGroup.abc");
+    ABCA::CompoundPropertyReaderPtr props = ar->getTop()->getProperties();
+
+    // first 2 fail, last one is okay
+    Alembic::Util::Dimensions d;
+    ABCA::ArrayPropertyReaderPtr prop = props->getArrayProperty("arr1d");
+    bool throwCheck = false;
+    try
+    {
+        prop->getDimensions(0, d);
+    }
+    catch(const std::exception& e)
+    {
+        std::string msg = "ReadDimensions invalid: Null IDataPtr iDims.";
+        TESTING_ASSERT(msg == e.what());
+        throwCheck = true;
+    }
+
+    TESTING_ASSERT(throwCheck);
+    throwCheck = false;
+    prop = props->getArrayProperty("arr2d");
+
+    try
+    {
+        prop->getDimensions(0, d);
+    }
+    catch(const std::exception& e)
+    {
+        std::string msg = "ReadDimensions invalid: Null IDataPtr iData.";
+        TESTING_ASSERT(msg == e.what());
+        throwCheck = true;
+    }
+
+    TESTING_ASSERT(throwCheck);
+    throwCheck = false;
+    prop = props->getArrayProperty("arrEmpty");
+    prop->getDimensions(0, d);
+    TESTING_ASSERT(d.numPoints() == 0);
+}
+
 int main ( int argc, char *argv[] )
 {
     testIssue254(true);
@@ -1095,6 +1213,15 @@ int main ( int argc, char *argv[] )
 
     testBadDimensions(true);
     testBadDimensions(false);
+
+    testPR511ReadDimsNullData(true);
+    testPR511ReadDimsNullData(false);
+
+    testPR511ReadDimsNullDims(true);
+    testPR511ReadDimsNullDims(false);
+
+    testPR511ReadDimsTruncGroup(true);
+    testPR511ReadDimsTruncGroup(false);
 
     test_walkAllNoThrow(true);
     test_walkAllNoThrow(false);
