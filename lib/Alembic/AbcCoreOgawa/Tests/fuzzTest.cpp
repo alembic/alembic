@@ -880,6 +880,69 @@ void testBadDimensions(bool iUseMMap)
     walkObj(ar->getTop());
 }
 
+void expectNullIDataPtr(ABCA::ArrayPropertyReaderPtr iProp)
+{
+    TESTING_ASSERT(iProp);
+    std::string msg = "ReadDimensions invalid: Null IDataPtr.";
+
+    bool threw = false;
+    try
+    {
+        ABCA::ArraySamplePtr samp;
+        iProp->getSample(0, samp);
+    }
+    catch(const std::exception& e)
+    {
+        TESTING_ASSERT(msg == e.what());
+        threw = true;
+    }
+    TESTING_ASSERT(threw);
+
+    threw = false;
+    try
+    {
+        Alembic::Util::Dimensions dims;
+        iProp->getDimensions(0, dims);
+    }
+    catch(const std::exception& e)
+    {
+        TESTING_ASSERT(msg == e.what());
+        threw = true;
+    }
+    TESTING_ASSERT(threw);
+}
+
+void testReadDimensionsNull(bool iUseMMap)
+{
+    Alembic::AbcCoreOgawa::ReadArchive r(1, iUseMMap);
+    ABCA::ArchiveReaderPtr ar = r("fuzzer_ReadDimensions_null.abc");
+    ABCA::CompoundPropertyReaderPtr props = ar->getTop()->getProperties();
+
+    // sample data child is not a data entry
+    expectNullIDataPtr(props->getArrayProperty("nullData"));
+
+    // dimensions child is not a data entry, with 16 bytes of data or more
+    // and with less than 16 bytes of data
+    expectNullIDataPtr(props->getArrayProperty("nullDims"));
+    expectNullIDataPtr(props->getArrayProperty("nullDimsEmpty"));
+
+    // property group only has 1 child
+    expectNullIDataPtr(props->getArrayProperty("truncGroup"));
+
+    // property group child count is too large so it has no children
+    expectNullIDataPtr(props->getArrayProperty("badChildCount"));
+
+    // untouched property still reads
+    ABCA::ArrayPropertyReaderPtr valid = props->getArrayProperty("valid");
+    TESTING_ASSERT(valid);
+    ABCA::ArraySamplePtr samp;
+    valid->getSample(0, samp);
+    TESTING_ASSERT(samp->size() == 4);
+    const Alembic::Util::int32_t * data =
+        static_cast<const Alembic::Util::int32_t *>(samp->getData());
+    TESTING_ASSERT(data[0] == 10 && data[3] == 40);
+}
+
 void testFuzzerTaoTaoGu3513(bool iUseMMap)
 {
     Alembic::AbcCoreOgawa::ReadArchive r(1, iUseMMap);
@@ -983,6 +1046,7 @@ void test_walkAllNoThrow(bool iUseMMap)
     walkArchiveNoThrow("fuzzer_issue53205.abc", iUseMMap);
     walkArchiveNoThrow("fuzzer_issue53406.abc", iUseMMap);
     walkArchiveNoThrow("fuzzer_ReadDimensions.abc", iUseMMap);
+    walkArchiveNoThrow("fuzzer_ReadDimensions_null.abc", iUseMMap);
     walkArchiveNoThrow("fuzzer_Taotao_Gu_3513.abc", iUseMMap);
     walkArchiveNoThrow("fuzzer_Taotao_Gu_3699.abc", iUseMMap);
     walkArchiveNoThrow("zdi-23700-poc0.abc", iUseMMap);
@@ -1095,6 +1159,9 @@ int main ( int argc, char *argv[] )
 
     testBadDimensions(true);
     testBadDimensions(false);
+
+    testReadDimensionsNull(true);
+    testReadDimensionsNull(false);
 
     test_walkAllNoThrow(true);
     test_walkAllNoThrow(false);
