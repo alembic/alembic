@@ -366,11 +366,35 @@ void sparseTest()
     }
 }
 
+void malformedCamera()
+{
+    IArchive archive( Alembic::AbcCoreOgawa::ReadArchive(), "malformed_camera.abc" );
+
+    try
+    {
+        ICamera camObj( IObject( archive, kTop ), "camera" );
+    }
+    catch(const std::exception& e)
+    {
+        std::string msg = "ISchemaObject::ISchemaObject( IObject )\n";
+        msg += "ERROR: EXCEPTION:\n";
+        msg += "ICameraSchema::init()\n";
+        msg += "ERROR: EXCEPTION:\n";
+        msg += "Invalid .core";
+
+        TESTING_ASSERT( msg == e.what() );
+        return;
+    }
+    
+    TESTING_ASSERT(0);
+}
+
 //-*****************************************************************************
 int main( int argc, char *argv[] )
 {
     cameraTest();
     corePropertiesTest();
     sparseTest();
+    malformedCamera();
     return 0;
 }
