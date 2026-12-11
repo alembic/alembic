@@ -182,6 +182,16 @@ ArraySamplePtr TAllocateArraySample( size_t iDataTypeExtent,
                                      const Dimensions &iDims )
 {
     DataType dtype( PODTraitsFromType<T>::pod_enum, iDataTypeExtent );
+    
+    size_t numPoints = iDims.numPoints();
+    // Overflow guard: Check if numPoints * iDataTypeExtent would wrap
+    if ( iDataTypeExtent > 0 && numPoints > SIZE_MAX / iDataTypeExtent )
+    {
+        ABCA_THROW( "Array allocation overflow: dimensions.numPoints (" <<
+                    numPoints << ") * dataType.extent (" <<
+                    iDataTypeExtent << ") exceeds SIZE_MAX" );
+    }
+    
     size_t numPODs = iDims.numPoints() * iDataTypeExtent;
     if ( numPODs > 0 )
     {
