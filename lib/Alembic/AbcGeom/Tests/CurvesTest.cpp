@@ -329,6 +329,29 @@ void sparseTest()
     }
 }
 
+void malformedCurvesTest()
+{
+    IArchive archive( Alembic::AbcCoreOgawa::ReadArchive(), "malformed_curves.abc" );
+
+    try
+    {
+        ICurves curveObj( IObject( archive, kTop ), "curves" );
+    }
+    catch(const std::exception& e)
+    {
+        std::string msg = "ISchemaObject::ISchemaObject( IObject )\n";
+        msg += "ERROR: EXCEPTION:\n";
+        msg += "ICurvesSchema::init()\n";
+        msg += "ERROR: EXCEPTION:\n";
+        msg += "Invalid curveBasisAndType";
+
+        TESTING_ASSERT( msg == e.what() );
+        return;
+    }
+    
+    TESTING_ASSERT(0);
+}
+
 //-*****************************************************************************
 //-*****************************************************************************
 //-*****************************************************************************
@@ -356,6 +379,8 @@ int main( int argc, char *argv[] )
 
     positionOnlyTest();
     sparseTest();
+
+    malformedCurvesTest();
 
     return 0;
 }

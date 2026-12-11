@@ -95,6 +95,13 @@ void ICurvesSchema::init( const Abc::Argument &iArg0,
     m_basisAndTypeProperty = Abc::IScalarProperty( _this, "curveBasisAndType",
         args.getErrorHandlerPolicy());
 
+    AbcA::DataType dt = m_basisAndTypeProperty.getDataType();
+    if ( dt.getNumBytes() != 4 || dt.getExtent() != 4 )
+    {
+        m_basisAndTypeProperty.reset();
+        ABCA_THROW( "Invalid curveBasisAndType" );
+    }
+
     // none of the things below here are guaranteed to exist
     if ( this->getPropertyHeader( "w" ) != NULL )
     {

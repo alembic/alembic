@@ -56,6 +56,12 @@ void ICameraSchema::init( const Abc::Argument &iArg0,
 
     m_coreProperties = Abc::IScalarProperty( _this, ".core",
         args.getErrorHandlerPolicy() );
+    AbcA::DataType dt = m_coreProperties.getDataType();
+    if ( dt.getPod() != Alembic::Util::kFloat64POD || dt.getExtent() != 16 )
+    {
+        m_coreProperties.reset();
+        ABCA_THROW( "Invalid .core" );
+    }
 
     // none of the things below here are guaranteed to exist
 
