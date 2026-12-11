@@ -59,9 +59,19 @@ ReadDimensions( Ogawa::IDataPtr iDims,
                 const AbcA::DataType &iDataType,
                 Util::Dimensions & oDim )
 {
-    if ( iData->getSize() < 16 )
+    if ( !iData )
+    {
+        ABCA_THROW("ReadDimensions invalid: Null IDataPtr iData.");
+        return;
+    }
+    else if ( iData->getSize() < 16 )
     {
         oDim = Util::Dimensions( 0 );
+    }
+    else if ( !iDims )
+    {
+        ABCA_THROW("ReadDimensions invalid: Null IDataPtr iDims.");
+        return;
     }
     // find it based on of the size of the data
     else if ( iDims->getSize() == 0 )
