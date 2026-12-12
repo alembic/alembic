@@ -192,12 +192,14 @@ void ICameraSchema::get( CameraSample & oSample,
 
         std::size_t numOps = m_ops.size();
         std::size_t curChan = 0;
+        std::size_t chanSize = channels.size();
         for ( std::size_t i = 0; i < numOps; ++i )
         {
             oSample.addOp( m_ops[i] );
             FilmBackXformOp & curOp = oSample[i];
             std::size_t opChannels = curOp.getNumChannels();
-            for ( std::size_t j = 0; j < opChannels; ++j, ++curChan )
+            for ( std::size_t j = 0; j < opChannels && curChan < chanSize;
+                ++j, ++curChan )
             {
                 curOp.setChannelValue( j, channels[curChan] );
             }
@@ -215,12 +217,14 @@ void ICameraSchema::get( CameraSample & oSample,
 
         std::size_t numOps = m_ops.size();
         std::size_t curChan = 0;
+        std::size_t chanSize = chanSamp->size();
         for ( std::size_t i = 0; i < numOps; ++i )
         {
             oSample.addOp( m_ops[i] );
             FilmBackXformOp & curOp = oSample[i];
             std::size_t opChannels = curOp.getNumChannels();
-            for ( std::size_t j = 0; j < opChannels; ++j, ++curChan )
+            for ( std::size_t j = 0; j < opChannels && curChan < chanSize;
+                ++j, ++curChan )
             {
                 curOp.setChannelValue( j, (*chanSamp)[curChan] );
             }
