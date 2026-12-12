@@ -389,6 +389,20 @@ void malformedCamera()
     TESTING_ASSERT(0);
 }
 
+void malformedFilmback()
+{
+    IArchive archive( Alembic::AbcCoreOgawa::ReadArchive(),
+        "malformed_filmback_camera.abc" );
+    ICamera camObj( IObject( archive, kTop ), "camera" );
+
+    CameraSample samp;
+    ICameraSchema schema = camObj.getSchema();
+    TESTING_ASSERT( schema.getNumSamples() == 1 );
+    schema.get( samp );
+    TESTING_ASSERT( samp.getNumOps() == 1 &&
+        samp.getOp(0).isMatrixOp() );
+}
+
 //-*****************************************************************************
 int main( int argc, char *argv[] )
 {
@@ -396,5 +410,6 @@ int main( int argc, char *argv[] )
     corePropertiesTest();
     sparseTest();
     malformedCamera();
+    malformedFilmback();
     return 0;
 }

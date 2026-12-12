@@ -130,6 +130,7 @@ TARGET_LINK_LIBRARIES(playground Alembic)
 file(COPY fuzzer_issue25695.abc DESTINATION .)
 file(COPY malformed_camera.abc DESTINATION .)
 file(COPY malformed_curves.abc DESTINATION .)
+file(COPY malformed_filmback_camera.abc DESTINATION .)
 file(COPY malformed_xform.abc DESTINATION .)
 
 
