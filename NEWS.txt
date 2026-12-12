@@ -1,3 +1,28 @@
+2026-12-11, Alembic 1.8.13
+Thanks to your submitted issues and pull requests we have a few bug fixes.
+
+AbcCoreAbstract:
+
+Detect and throw on a potential multiplication overflow on a buffer allocation.
+(PR515 and PR514)
+
+AbcCoreOgawa:
+
+Detect and throw on malformed dimensions data. (PR511 and PR513)
+
+AbcGeom:
+
+Fix potential overflow for camera and curves schema when their internal
+scalar property is a maliciously crafted size. (PR512)
+
+Fix topology iheritance for positions only curve samples. (PR508)
+
+Protect against buffer overrun on malformed camera filmback. (PR515)
+
+Python:
+
+Change a few deprecated unittest method calls that were finally removed in python 3.13 (PR502)
+
 2026-7-1, Alembic 1.8.12
 Thanks to your submitted issues and pull requests we have a few bug 
 fixes and build enhancements.
