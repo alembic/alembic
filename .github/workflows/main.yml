@@ -33,28 +33,28 @@ jobs:
           cxx-compiler: g++
           cc-compiler: gcc
           compiler-desc: gcc11.2.1
-          vfx-cy: 2024
+          vfx-cy: 2024.12
         - build: 2
           build-type: Release
           cxx-standard: 17
           cxx-compiler: clang++
           cc-compiler: clang
           compiler-desc: clang15.0
-          vfx-cy: 2024
+          vfx-cy: 2024.12
         - build: 3
           build-type: Debug
           cxx-standard: 17
           cxx-compiler: g++
           cc-compiler: gcc
           compiler-desc: gcc11.2.1
-          vfx-cy: 2024
+          vfx-cy: 2024.12
         - build: 4
           build-type: Debug
           cxx-standard: 17
           cxx-compiler: clang++
           cc-compiler: clang
           compiler-desc: clang15.0
-          vfx-cy: 2024
+          vfx-cy: 2024.12
     env:
       CXX: ${{ matrix.cxx-compiler }}
       CC: ${{ matrix.cc-compiler }}
