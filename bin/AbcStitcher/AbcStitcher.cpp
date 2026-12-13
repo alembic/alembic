@@ -1136,6 +1136,7 @@ int main( int argc, char *argv[] )
         std::vector< IArchive > iArchives;
         iArchives.reserve(numInputs);
 
+        std::vector< size_t > unindexedArchives;
         std::map< chrono_t, size_t > minIndexMap;
 
         Alembic::AbcCoreFactory::IFactory factory;
@@ -1195,7 +1196,7 @@ int main( int argc, char *argv[] )
                 minVec.push_back(min);
                 if (minIndexMap.count(min) == 0)
                 {
-                    minIndexMap.insert(std::make_pair(min, minVec.size() - 1));
+                    minIndexMap.insert(std::make_pair(min, iArchives.size()));
                 }
                 else if (!iArchives.empty())
                 {
@@ -1204,9 +1205,20 @@ int main( int argc, char *argv[] )
                     return 1;
                 }
             }
+            else
+            {
+                unindexedArchives.push_back(iArchives.size());
+            }
 
             iArchives.push_back(archive);
         }
+
+        if (fileName.empty() || iArchives.empty())
+        {
+            std::cerr << "ERROR: no input Alembic files specified" << std::endl;
+            return 1;
+        }
+        numInputs = iArchives.size();
 
         // now reorder the input nodes so they are in increasing order of their
         // min values in the frame range
@@ -1214,10 +1226,20 @@ int main( int argc, char *argv[] )
         std::vector< IArchive > iOrderedArchives;
         iOrderedArchives.reserve(numInputs);
 
-        for (size_t f = 0; f < numInputs; ++f)
+        for (size_t f = 0; f < minVec.size(); ++f)
         {
-            size_t index = minIndexMap.find(minVec[f])->second;
-            iOrderedArchives.push_back(iArchives[index]);
+            std::map< chrono_t, size_t >::const_iterator it =
+                minIndexMap.find(minVec[f]);
+            if (it == minIndexMap.end() || it->second >= iArchives.size())
+            {
+                std::cerr << "ERROR: internal archive index mismatch" << std::endl;
+                return 1;
+            }
+            iOrderedArchives.push_back(iArchives[it->second]);
+        }
+        for (size_t u = 0; u < unindexedArchives.size(); ++u)
+        {
+            iOrderedArchives.push_back(iArchives[unindexedArchives[u]]);
         }
 
         // since important meta data hints can be on the archive
