@@ -73,6 +73,12 @@ void IXformSchema::init( const Abc::Argument &iArg0,
         if ( valsPH->isScalar() )
         {
             m_valsProperty = ptr->getScalarProperty( valsPH->getName() );
+            if ( m_valsProperty && m_valsProperty->getDataType().getPod() !=
+                 Alembic::Util::kFloat64POD )
+            {
+                m_valsProperty.reset();
+                ABCA_THROW( "Invalid .vals" );
+            }
         }
         else
         {
@@ -123,6 +129,12 @@ void IXformSchema::init( const Abc::Argument &iArg0,
     if ( ptr->getPropertyHeader( ".ops" ) != NULL )
     {
         ops = ptr->getScalarProperty( ".ops" );
+        if ( ops && ops->getDataType().getPod() !=
+             Alembic::Util::kUint8POD )
+        {
+            ops.reset();
+            ABCA_THROW( "Invalid .ops" );
+        }
     }
 
     if ( ops && ops->getNumSamples() > 0 )

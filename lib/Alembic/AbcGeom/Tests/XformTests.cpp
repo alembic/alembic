@@ -690,6 +690,32 @@ void malformed_xform()
 }
 
 //-*****************************************************************************
+void malformed_xform_ops_pod()
+{
+        // .ops is written as a uint8 scalar whose extent is the op count.
+        // A file that declares it with a wider pod makes IXformSchema::init
+        // read getDataType().getNumBytes() bytes into a numOps-byte buffer,
+        // overrunning the heap. Here .ops claims int64 extent 4, so getSample
+        // writes 32 bytes into the 4-byte opVec. Reading it should now throw.
+        Alembic::AbcCoreFactory::IFactory factory;
+        factory.setOgawaReadStrategy(
+            Alembic::AbcCoreFactory::IFactory::kFileStreams );
+
+        IArchive archive = factory.getArchive( "malformed_xform_ops_pod.abc" );
+
+        try
+        {
+            Alembic::AbcGeom::IXform xformObj( archive.getTop(), "xform" );
+        }
+        catch ( const std::exception & )
+        {
+            return;
+        }
+
+        TESTING_ASSERT( 0 );
+}
+
+//-*****************************************************************************
 int main( int argc, char *argv[] )
 {
     xformOut();
@@ -702,5 +728,6 @@ int main( int argc, char *argv[] )
     fuzzer_issue25695(false);
     fuzzer_issue25695(true);
     malformed_xform();
+    malformed_xform_ops_pod();
     return 0;
 }
