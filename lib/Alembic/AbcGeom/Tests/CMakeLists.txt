@@ -132,5 +132,6 @@ file(COPY malformed_camera.abc DESTINATION .)
 file(COPY malformed_curves.abc DESTINATION .)
 file(COPY malformed_filmback_camera.abc DESTINATION .)
 file(COPY malformed_xform.abc DESTINATION .)
+file(COPY malformed_xform_ops_pod.abc DESTINATION .)
 
 

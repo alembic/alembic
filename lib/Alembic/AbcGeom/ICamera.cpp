@@ -93,6 +93,11 @@ void ICameraSchema::init( const Abc::Argument &iArg0,
         Abc::IScalarProperty opsProp( _this, ".filmBackOps",
             args.getErrorHandlerPolicy() );
 
+        if ( opsProp.getDataType().getPod() != Alembic::Util::kStringPOD )
+        {
+            ABCA_THROW( "Invalid .filmBackOps" );
+        }
+
         size_t numOps = opsProp.getDataType().getExtent();
 
         std::vector < std::string > ops( numOps );
@@ -130,6 +135,12 @@ void ICameraSchema::init( const Abc::Argument &iArg0,
     {
         m_smallFilmBackChannels = Abc::IScalarProperty( _this,
             ".filmBackChannels", args.getErrorHandlerPolicy() );
+        if ( m_smallFilmBackChannels.getDataType().getPod() !=
+             Alembic::Util::kFloat64POD )
+        {
+            m_smallFilmBackChannels.reset();
+            ABCA_THROW( "Invalid .filmBackChannels" );
+        }
     }
     else if ( header != NULL && header->isArray() )
     {
