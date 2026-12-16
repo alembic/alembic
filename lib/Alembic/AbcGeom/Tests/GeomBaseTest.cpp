@@ -537,6 +537,54 @@ void LayeredIndexedGeomParamTest()
             samp.getIndices()->get()[3] == 2 );
     }
 }
+
+void OutOfRangeIndexedGeomParamTest()
+{
+    {
+        std::vector< Alembic::Util::float32_t > vals( 3 );
+        vals[0] = 1.0;
+        vals[1] = 2.0;
+        vals[2] = 3.0;
+
+        std::vector< Alembic::Util::uint32_t > indices( 3 );
+        indices[0] = 0;
+        indices[1] = 1;
+        indices[2] = 3;
+
+        FloatArraySample valsSamp( vals );
+        UInt32ArraySample indicesSamp( indices );
+
+        OFloatGeomParam::Sample samp( valsSamp, indicesSamp,
+                                      Alembic::AbcGeom::kConstantScope );
+
+        OArchive archive( Alembic::AbcCoreOgawa::WriteArchive(),
+                          "badIndexedGeomParam.abc" );
+        OCompoundProperty prop = archive.getTop().getProperties();
+
+        OFloatGeomParam param( prop, "bad", true,
+                               Alembic::AbcGeom::kConstantScope, 1 );
+        param.set( samp );
+    }
+
+    {
+        IArchive archive( Alembic::AbcCoreOgawa::ReadArchive(),
+                          "badIndexedGeomParam.abc" );
+        ICompoundProperty prop = archive.getTop().getProperties();
+
+        IFloatGeomParam param( prop, "bad" );
+        IFloatGeomParam::Sample samp;
+
+        // the last index refers to a 4th value, but only 3 were written
+        TESTING_ASSERT_THROW( param.getExpanded( samp ), std::exception );
+
+        // the indexed form hands the indices back untouched
+        param.getIndexed( samp );
+        TESTING_ASSERT(
+            samp.getVals()->size() == 3 &&
+            samp.getIndices()->size() == 3 &&
+            samp.getIndices()->get()[2] == 3 );
+    }
+}
 //-*****************************************************************************
 //-*****************************************************************************
 //-*****************************************************************************
@@ -562,5 +610,7 @@ int main( int argc, char *argv[] )
     IndexexedGeomParamTest();
 
     LayeredIndexedGeomParamTest();
+
+    OutOfRangeIndexedGeomParamTest();
     return 0;
 }
