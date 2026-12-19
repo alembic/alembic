@@ -313,6 +313,12 @@ TimeSampling::getCeilIndex( chrono_t iTime, index_t iNumSamples ) const
 {
     //! Return the index of the sampled time that is >= iTime
 
+    // no samples? return an arbitrary default value
+    if ( iNumSamples < 1 )
+    {
+        return std::pair<index_t, chrono_t>( 0, 0.0 );
+    }
+
     const index_t maxIndex = iNumSamples - 1;
 
     // make sure we aren't at or less than the min time
