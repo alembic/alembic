@@ -558,6 +558,32 @@ void testAcyclicTime3()
 }
 
 //-*****************************************************************************
+void testNoSamples()
+{
+    std::cout << "Testing zero samples" << std::endl;
+
+    // uniform: one sample per second starting at 0
+    const AbcA::TimeSampling uniform( 1.0, 0.0 );
+    std::pair<index_t, chrono_t> ceilPair = uniform.getCeilIndex( 0.5, 0 );
+    TESTING_MESSAGE_ASSERT( ceilPair.first == 0 && ceilPair.second == 0.0,
+        "uniform getCeilIndex with no samples should be ( 0, 0.0 ), got ( "
+        << ceilPair.first << ", " << ceilPair.second << " )" );
+    TESTING_ASSERT( ceilPair == uniform.getFloorIndex( 0.5, 0 ) );
+    TESTING_ASSERT( ceilPair == uniform.getNearIndex( 0.5, 0 ) );
+
+    // acyclic: before the guard this threw "Out-of-range acyclic index: -1"
+    TimeVector tvec;
+    tvec.push_back( 1.0 );
+    tvec.push_back( 2.0 );
+    const AbcA::TimeSamplingType acyclicType(
+        AbcA::TimeSamplingType::kAcyclic );
+    const AbcA::TimeSampling acyclic( acyclicType, tvec );
+    ceilPair = acyclic.getCeilIndex( 1.5, 0 );
+    TESTING_MESSAGE_ASSERT( ceilPair.first == 0 && ceilPair.second == 0.0,
+        "acyclic getCeilIndex with no samples should be ( 0, 0.0 )" );
+}
+
+//-*****************************************************************************
 void testBadTypes()
 {
     AbcA::TimeSamplingType t;
@@ -607,6 +633,9 @@ int main( int, char** )
 
     // default, uniform sampling
     testDefaultTime1<chrono_t>();
+
+    // no samples, every function returns the same default
+    testNoSamples();
 
     // acyclic is pretty easy, too
     testAcyclicTime1<chrono_t>();
