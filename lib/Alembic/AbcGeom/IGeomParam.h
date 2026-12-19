@@ -375,11 +375,22 @@ ITypedGeomParam<TRAITS>::getExpanded( typename ITypedGeomParam<TRAITS>::Sample &
         Alembic::Util::shared_ptr< Abc::TypedArraySample<TRAITS> > valPtr = \
             m_valProp.getValue( iSS );
 
+        size_t numVals = valPtr->size();
+
         typename TRAITS::value_type *v = new typename TRAITS::value_type[size];
 
         for ( size_t i = 0 ; i < size ; ++i )
         {
-            v[i] = (*valPtr)[ (*idxPtr)[i] ];
+            Alembic::Util::uint32_t idx = (*idxPtr)[i];
+
+            if ( idx >= numVals )
+            {
+                delete [] v;
+                ABCA_THROW( "Read invalid: geometry parameter index " << idx
+                    << " is out of range, values size is " << numVals );
+            }
+
+            v[i] = (*valPtr)[ idx ];
         }
 
         // NOTE: we could create an ArraySampleKey and insert this into the
