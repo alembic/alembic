@@ -148,6 +148,9 @@ chrono_t TimeSampling::getSampleTime( index_t iIndex ) const
     {
         ABCA_ASSERT( m_timeSamplingType.isCyclic(), "should be cyclic" );
 
+        ABCA_ASSERT( iIndex >= 0,
+            "Out-of-range cyclic index: " << iIndex );
+
         index_t N = ( index_t ) m_timeSamplingType.getNumSamplesPerCycle();
         return m_sampleTimes[iIndex % N] +
             ( m_timeSamplingType.getTimePerCycle() * ( iIndex / N ) );
@@ -312,6 +315,12 @@ std::pair<index_t, chrono_t>
 TimeSampling::getCeilIndex( chrono_t iTime, index_t iNumSamples ) const
 {
     //! Return the index of the sampled time that is >= iTime
+
+    // no samples? return an arbitrary default value
+    if ( iNumSamples < 1 )
+    {
+        return std::pair<index_t, chrono_t>( 0, 0.0 );
+    }
 
     const index_t maxIndex = iNumSamples - 1;
 
