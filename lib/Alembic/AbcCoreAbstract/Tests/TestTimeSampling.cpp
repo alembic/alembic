@@ -558,6 +558,34 @@ void testAcyclicTime3()
 }
 
 //-*****************************************************************************
+void testZeroSampleCount()
+{
+    TimeVector tvec;
+    tvec.push_back( 0.0 );
+    tvec.push_back( 0.1 );
+    tvec.push_back( 0.2 );
+
+    const AbcA::TimeSamplingType tst( 3, 1.0 );
+    const AbcA::TimeSampling ts( tst, tvec );
+
+    // a property with no samples must not send getCeilIndex looking at
+    // sample -1, the way getFloorIndex and getNearIndex already don't
+    TESTING_MESSAGE_ASSERT( ts.getCeilIndex( 1.0, 0 ).first == 0,
+        "Ceiling index of a zero sample count should be 0." );
+
+    TESTING_MESSAGE_ASSERT( ts.getFloorIndex( 1.0, 0 ).first == 0,
+        "Floor index of a zero sample count should be 0." );
+
+    TESTING_MESSAGE_ASSERT( ts.getNearIndex( 1.0, 0 ).first == 0,
+        "Nearest index of a zero sample count should be 0." );
+
+    // and a negative index into a cyclic sampling is out of range, just
+    // like it is for an acyclic one
+    TESTING_ASSERT_THROW( ts.getSampleTime( -1 ),
+        Alembic::Util::Exception );
+}
+
+//-*****************************************************************************
 void testBadTypes()
 {
     AbcA::TimeSamplingType t;
@@ -622,6 +650,9 @@ int main( int, char** )
     testCyclicTime1<float>();
     testUniformTime1<float>();
     testAcyclicTime1<float>();
+
+    // a property read off disk can claim zero samples
+    testZeroSampleCount();
 
     // make sure these bad types throw
     testBadTypes();
