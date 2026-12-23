@@ -333,6 +333,9 @@ void testReadWriteScalars(bool iUseMMap)
         AbcA::CompoundPropertyReaderPtr parent = archive->getProperties();
 
         TESTING_ASSERT(parent->getNumProperties() == 14);
+        TESTING_ASSERT_THROW(
+            parent->getPropertyHeader(parent->getNumProperties()),
+            Alembic::Util::Exception);
         for ( size_t i = 0; i < parent->getNumProperties(); ++i )
         {
             AbcA::BasePropertyReaderPtr bp = parent->getProperty( i );

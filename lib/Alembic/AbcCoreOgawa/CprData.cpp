@@ -92,7 +92,7 @@ const AbcA::PropertyHeader &
 CprData::getPropertyHeader( AbcA::CompoundPropertyReaderPtr iParent, size_t i )
 {
     // fixed length and resize called in ctor, so multithread safe.
-    if ( i > m_subProperties.size() )
+    if ( i >= m_subProperties.size() )
     {
         ABCA_THROW( "Out of range index in "
                     << "CprData::getPropertyHeader: " << i );
