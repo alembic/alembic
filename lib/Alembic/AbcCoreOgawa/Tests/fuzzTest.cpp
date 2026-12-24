@@ -1107,6 +1107,49 @@ void testPR511ReadDimsTruncGroup(bool iUseMMap)
     TESTING_ASSERT(d.numPoints() == 0);
 }
 
+void testReadDimensionsOverflow(bool iUseMMap)
+{
+    // Dimensions whose product overflows size_t: numPoints() wraps
+    // ({UINT64_MAX, UINT64_MAX} gives 1), so the wrapped count matches
+    // the single stored element and the size check cannot catch it.
+    // Reading such a sample must throw instead of returning
+    // dimensions far larger than the data.
+    {
+        Alembic::AbcCoreOgawa::WriteArchive w;
+        ABCA::ArchiveWriterPtr aw = w("overflowDims.abc", ABCA::MetaData());
+        ABCA::CompoundPropertyWriterPtr parent =
+            aw->getTop()->getProperties();
+        ABCA::ArrayPropertyWriterPtr awp = parent->createArrayProperty(
+            "a", ABCA::MetaData(),
+            ABCA::DataType(Alembic::Util::kInt16POD, 1), 0);
+        Alembic::Util::Dimensions dims;
+        dims.setRank(2);
+        dims[0] = 18446744073709551615ULL;
+        dims[1] = 18446744073709551615ULL;
+        Alembic::Util::int16_t v = 7;
+        awp->setSample(ABCA::ArraySample(&v,
+            ABCA::DataType(Alembic::Util::kInt16POD, 1), dims));
+    }
+
+    Alembic::AbcCoreOgawa::ReadArchive r(1, iUseMMap);
+    ABCA::ArchiveReaderPtr ar = r("overflowDims.abc");
+    ABCA::ArrayPropertyReaderPtr prop =
+        ar->getTop()->getProperties()->getArrayProperty("a");
+    Alembic::Util::Dimensions d;
+    bool throwCheck = false;
+    try
+    {
+        prop->getDimensions(0, d);
+    }
+    catch(const std::exception& e)
+    {
+        std::string msg = "ReadDimensions invalid: Dimensions overflow.";
+        TESTING_ASSERT(msg == e.what());
+        throwCheck = true;
+    }
+    TESTING_ASSERT(throwCheck);
+}
+
 int main ( int argc, char *argv[] )
 {
     testIssue254(true);
@@ -1222,6 +1265,9 @@ int main ( int argc, char *argv[] )
 
     testPR511ReadDimsTruncGroup(true);
     testPR511ReadDimsTruncGroup(false);
+
+    testReadDimensionsOverflow(true);
+    testReadDimensionsOverflow(false);
 
     test_walkAllNoThrow(true);
     test_walkAllNoThrow(false);
