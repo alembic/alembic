@@ -109,12 +109,50 @@ ReadDimensions( Ogawa::IDataPtr iDims,
             oDim[i] = dims[i];
         }
 
+        // The product of the dimensions must not overflow size_t:
+        // numPoints() wraps (e.g. {UINT64_MAX, UINT64_MAX} gives 1),
+        // which would defeat the size check below and hand callers
+        // dimensions far larger than the data actually read.  A zero
+        // dimension makes the true product zero, so it cannot overflow.
+        std::size_t numPoints = 1;
+        bool hasZeroDim = false;
+        for ( std::size_t i = 0; i < numRanks; ++i )
+        {
+            if ( dims[i] == 0 )
+            {
+                hasZeroDim = true;
+                break;
+            }
+        }
+        if ( !hasZeroDim )
+        {
+            for ( std::size_t i = 0; i < numRanks; ++i )
+            {
+                if ( dims[i] >
+                     std::numeric_limits<std::size_t>::max() / numPoints )
+                {
+                    ABCA_THROW("ReadDimensions invalid: "
+                               "Dimensions overflow.");
+                }
+                numPoints *= static_cast<std::size_t>( dims[i] );
+            }
+        }
+        else
+        {
+            numPoints = 0;
+        }
+
         // we have a different amount of data than what the dimensions
-        // suggest we should, so calculate them based on what we have
+        // suggest we should, so calculate them based on what we have.
+        // Compare without multiplying, so a large numPoints cannot
+        // wrap getNumBytes() * numPoints back to the data size.
+        std::size_t numBytes = iDataType.getNumBytes();
+        bool sizeMismatch = numBytes != 0 &&
+            ( ( iData->getSize() - 16 ) % numBytes != 0 ||
+              numPoints != ( iData->getSize() - 16 ) / numBytes );
         if ( iDataType.getPod() != Alembic::Util::kStringPOD &&
              iDataType.getPod() != Alembic::Util::kWstringPOD &&
-             (iDataType.getNumBytes() * oDim.numPoints() !=
-                iData->getSize() - 16) )
+             sizeMismatch )
         {
             std::size_t numItems =
                 ( iData->getSize() - 16 ) / iDataType.getNumBytes();
