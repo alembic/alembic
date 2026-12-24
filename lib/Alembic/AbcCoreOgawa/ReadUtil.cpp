@@ -1798,6 +1798,13 @@ ReadPropertyHeaders( Ogawa::IGroupPtr iGroup,
             }
 
             Util::uint8_t extent = ( info & 0xff000 ) >> 12;
+            if ( extent == 0 )
+            {
+                // A zero extent makes DataType::getNumBytes() return 0,
+                // which ReadDimensions() divides by when reading a sample.
+                ABCA_THROW(
+                    "Read invalid: Property Header zero extent." );
+            }
             header->header.setDataType( AbcA::DataType(
                 ( Util::PlainOldDataType ) podt, extent ) );
 
