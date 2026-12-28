@@ -1107,6 +1107,25 @@ void testPR511ReadDimsTruncGroup(bool iUseMMap)
     TESTING_ASSERT(d.numPoints() == 0);
 }
 
+void testDegenerateExtent(bool iUseMMap)
+{
+    Alembic::AbcCoreOgawa::ReadArchive r(1, iUseMMap);
+
+    try
+    {
+        // the property headers are read while the archive is being opened
+        r("malformed_extent0.abc");
+    }
+    catch(const std::exception& e)
+    {
+        std::string msg = "Degenerate extent 0";
+        TESTING_ASSERT(msg == e.what());
+        return;
+    }
+
+    TESTING_ASSERT(0);
+}
+
 int main ( int argc, char *argv[] )
 {
     testIssue254(true);
@@ -1222,6 +1241,9 @@ int main ( int argc, char *argv[] )
 
     testPR511ReadDimsTruncGroup(true);
     testPR511ReadDimsTruncGroup(false);
+
+    testDegenerateExtent(true);
+    testDegenerateExtent(false);
 
     test_walkAllNoThrow(true);
     test_walkAllNoThrow(false);

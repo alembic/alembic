@@ -1798,6 +1798,11 @@ ReadPropertyHeaders( Ogawa::IGroupPtr iGroup,
             }
 
             Util::uint8_t extent = ( info & 0xff000 ) >> 12;
+            if ( extent == 0 )
+            {
+                ABCA_THROW( "Degenerate extent 0" );
+            }
+
             header->header.setDataType( AbcA::DataType(
                 ( Util::PlainOldDataType ) podt, extent ) );
 
