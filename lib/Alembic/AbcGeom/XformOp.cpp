@@ -82,7 +82,15 @@ XformOp::XformOp( const XformOperationType iType,
 XformOp::XformOp( const Alembic::Util::uint8_t iEncodedOp )
 {
 
-    m_type = (XformOperationType)(iEncodedOp >> 4);
+    // the op type is read from the archive, so an unknown one has to decode
+    // to something with a correctly sized channel vector
+    Alembic::Util::uint8_t opType = iEncodedOp >> 4;
+    if ( opType > kRotateZOperation )
+    {
+        opType = kTranslateOperation;
+    }
+
+    m_type = (XformOperationType)opType;
     setHint( iEncodedOp & 0xF );
 
     switch ( m_type )

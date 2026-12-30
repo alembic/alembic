@@ -690,6 +690,25 @@ void malformed_xform()
 }
 
 //-*****************************************************************************
+void malformed_xform_op_type()
+{
+    IArchive archive( Alembic::AbcCoreOgawa::ReadArchive(),
+                      "malformed_xform_op_type.abc" );
+    Alembic::AbcGeom::IXform xformObj( archive.getTop(), "xform" );
+    Alembic::AbcGeom::XformSample xs;
+    xformObj.getSchema().get( xs );
+
+    TESTING_ASSERT( xs.getNumOps() == 3 );
+
+    // the first op has an op type of 7 on disk, which no longer leaves it
+    // without any channels
+    TESTING_ASSERT( xs[0].isTranslateOp() );
+    TESTING_ASSERT( xs[0].getNumChannels() == 3 );
+
+    xs.getMatrix();
+}
+
+//-*****************************************************************************
 int main( int argc, char *argv[] )
 {
     xformOut();
@@ -702,5 +721,6 @@ int main( int argc, char *argv[] )
     fuzzer_issue25695(false);
     fuzzer_issue25695(true);
     malformed_xform();
+    malformed_xform_op_type();
     return 0;
 }
